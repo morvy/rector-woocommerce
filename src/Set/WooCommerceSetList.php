@@ -90,4 +90,5 @@ final class WooCommerceSetList
     public const WC_11_1 = __DIR__ . '/../../config/sets/wc-11.1.php';
     public const WC_11_2 = __DIR__ . '/../../config/sets/wc-11.2.php';
     public const WC_11_3 = __DIR__ . '/../../config/sets/wc-11.3.php';
+    public const WC_11_4 = __DIR__ . '/../../config/sets/wc-11.4.php';
 }

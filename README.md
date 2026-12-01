@@ -5,7 +5,7 @@ This package is a [Rector](https://github.com/rectorphp/rector) extension with u
 ## Requirements
 
 - PHP 8.2 or higher
-- Rector 2.0 or higher (the PHPStan extension uses the PHPStan 2 that comes with it)
+- Rector 2.8.4 or higher, with PHPStan 2.3.5 or higher (Rector requires it; the PHPStan extension uses the same PHPStan). Older Rector releases break with the current PHPStan: Rector never caps the PHPStan version it accepts, and Rector 2.3 to 2.8.0 fail on PHPStan 2.3.7. Rector 2.8.4 is the first release whose own PHPStan minimum is a release it works with.
 
 ## Install
 
@@ -29,7 +29,7 @@ return RectorConfig::configure()
     ]);
 ```
 
-A level set includes every set from 3.0 up to the version you name. For example, `WooCommerceLevelSetList::UP_TO_WC_11_3` includes every rule from WooCommerce 3.0 to 11.3. Use a level set in most cases, because you only name the version once.
+A level set includes every set from 3.0 up to the version you name. For example, `WooCommerceLevelSetList::UP_TO_WC_11_4` includes every rule from WooCommerce 3.0 to 11.4. Use a level set in most cases, because you only name the version once.
 
 ```php
 use Morvy\RectorWooCommerce\Set\WooCommerceLevelSetList;
@@ -37,7 +37,7 @@ use Rector\Config\RectorConfig;
 
 return RectorConfig::configure()
     ->withSets([
-        WooCommerceLevelSetList::UP_TO_WC_11_3,
+        WooCommerceLevelSetList::UP_TO_WC_11_4,
     ]);
 ```
 
@@ -49,10 +49,12 @@ The package depends on `php-stubs/woocommerce-stubs` (which pulls in `php-stubs/
 
 ## Supported WooCommerce Versions
 
-There is one set for every minor release from 3.0 to 11.3:
+There is one set for every minor release from 3.0 to 11.4:
 
 - WooCommerce 3.x through 10.x (x.0 to x.9)
-- WooCommerce 11.0 through 11.3
+- WooCommerce 11.0 through 11.4
+
+The 11.4 set is built from the 11.4 release branch, before 11.4.0 is final. It will be checked again against the 11.4.0 release.
 
 Deprecations made before 3.0 are included in the 3.0 set. Versions with no applicable change still have an empty set, so each version's set constant always exists.
 
@@ -67,7 +69,7 @@ Rules are only added when the change preserves behaviour. They are generated fro
   - Only plain reads change. Writes, `isset()`, `unset()`, by-reference use and `$this->prop` inside subclasses are left alone.
   - Properties whose legacy value differs from the getter's value are skipped. Examples are product `id` on variations and the `'yes'`/`'no'` flags.
 - Class aliases and facades are replaced by the real class, for example `Automattic\WooCommerce\Blocks\StoreApi\*` → `Automattic\WooCommerce\StoreApi\*`, and the `WC_Gateway_Paypal_Constants` constants.
-- Calls to deprecated no-op functions and methods are removed.
+- Calls to deprecated no-op functions and methods are removed, for example `wc_page_noindex()` (11.4).
 - Callbacks on deprecated hooks move to the replacement hook, for example `add_filter('woocommerce_get_price', …)` → `add_filter('woocommerce_product_get_price', …)`. `add_action()`/`add_filter()` are renamed. `has_action()`/`has_filter()` are renamed only when they name a callback, because WooCommerce always hooks the new name itself. A `remove_action()`/`remove_filter()` statement removes the callback from both hooks, since another plugin may still add it on the old one.
   - A hook is only renamed when WooCommerce passes the old hook exactly the same arguments as the new one, at the same places, in every supported version. The new hook must also already exist in the set's release, and no WooCommerce template may still fire the old hook directly. Hooks whose arguments or firing points differ stay in the TODO list, such as `woocommerce_order_add_*` → `woocommerce_new_order_item`.
   - Code that fires a deprecated hook (`do_action`, `apply_filters`) and `remove_all_*()` calls are left alone, because changing them would also reach WooCommerce's own callbacks on the new hook.
@@ -116,7 +118,7 @@ includes:
 parameters:
     woocommerce:
         # The WooCommerce version you run or upgrade to; checks start once their feature is the default.
-        targetVersion: '11.3'
+        targetVersion: '11.4'
 ```
 
 Each check has its own identifier (`woocommerce.hpos.post`, `woocommerce.blocks.classicHook`, `woocommerce.legacyApi`, …), so you can ignore or baseline a whole group. The WordPress and WooCommerce stubs are scanned automatically, so order and gateway types resolve without extra setup.
@@ -142,10 +144,17 @@ The rule data lives in `tools/deprecations.json`. Each entry is one rule, or one
 
 1. Run `php tools/extract.php <path-to-woocommerce> > raw.json` to list every deprecation call with its version and a guess of whether it delegates.
 2. Classify the new records into `tools/deprecations.json`.
-3. Run `composer generate`. It rewrites `config/sets`, the level sets, the set list classes and the set tests, including the up-to-latest level test, then runs Pint.
+3. Run `composer generate`. It rewrites `config/sets`, the level sets, the set list classes and the set tests, then runs Pint. Only the newest level set has a test, so the previous one is deleted.
 4. Run `composer phpunit`.
 
-To add a new version, extend `LAST_MINOR` in `tools/generate.php`.
+`extract.php` only finds deprecation calls. Also diff the two releases for hooks WooCommerce stops firing without a deprecation, such as `woocommerce_store_api_cart_update_order_from_request` in 11.3.1.
+
+To add a new version:
+
+- extend `LAST_MINOR` and `MAX` in `tools/generate.php`;
+- set `FeatureGate::LATEST`, the `targetVersion` default in `extension.neon` and the versions in this README to the new release.
+
+Also update `rector/rector` in the lock file and run the tests. Rector minor releases have removed classes the sets use (2.8 deprecated `RenameStaticMethodRector`, 2.9 removed the `MethodCallToFuncCall` value object), so the package ships its own copies. Run the tests on the lowest supported Rector with the newest PHPStan too, for example `composer update 'phpstan/*' rector/rector -W --with rector/rector:2.8.4 --with phpstan/phpstan:2.3.7`. When a new PHPStan breaks that Rector, raise the `rector/rector` minimum to the first release that works with it.
 
 ## Reporting problems
 

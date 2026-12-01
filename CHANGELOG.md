@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.0
+
+### Fixed
+
+- The sets load again with Rector 2.9 and newer. Rector 2.9 removed `Rector\Transform\ValueObject\MethodCallToFuncCall`, so every level set and the 3.0, 3.1 and 3.3 sets stopped with a fatal "class not found" error. The method-to-function rules now use the package's own `Morvy\RectorWooCommerce\ValueObject\MethodCallToFuncCall`. Tested with Rector 2.8.4 and 2.9.2.
+
+### Added
+
+- WooCommerce 11.4 set (`WooCommerceSetList::WC_11_4`, `WooCommerceLevelSetList::UP_TO_WC_11_4`), mined from the 11.4 release branch:
+  - `wc_page_noindex()` calls are removed. The function has done nothing since WordPress 5.7; `wc_page_no_robots()` on `wp_robots` does the job.
+  - `Automattic\WooCommerce\StoreApi\Utilities\UcpUtils` → `Automattic\WooCommerce\StoreApi\Utilities\Ucp\Utils`.
+  - TODO: `WC_Comments::clear_transients()` (no public replacement) and `MiniCartFooterBlock::get_cart_instance()` (use `WC()->cart`).
+- 11.3 set TODO: WooCommerce 11.3.1 no longer fires `woocommerce_store_api_cart_update_order_from_request`, because cart routes stopped syncing draft orders. Callbacks on it never run.
+
+### Changed
+
+- Requires Rector 2.8.4 or newer (was 2.0), which needs PHPStan 2.3.5 or newer. Older Rector releases break with the current PHPStan: Rector 2.3 to 2.8.0 fail on PHPStan 2.3.7, because Rector never caps the PHPStan version it accepts. Rector 2.0 to 2.2 also rewrote property reads that the same function writes (`$order->billing_email` next to `$order->billing_email = …`), since they have no `FileNode`.
+- `woocommerce.targetVersion` defaults to 11.4.
+- The 11.4 set is built from the 11.4 release branch. 0.2.1 will recheck it against the final 11.4.0.
+- `composer generate` deletes the previous release's level-set test by itself.
+
 ## 0.1.1
 
 ### Fixed

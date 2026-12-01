@@ -7012,5 +7012,76 @@
   "rule": "todo",
   "category": "ACTIONS",
   "name": "woocommerce_after_single_product_ordering (no replacement; forces the slow reordering path)"
+ },
+ {
+  "set": "11.3",
+  "rule": "todo",
+  "category": "ACTIONS",
+  "name": "woocommerce_store_api_cart_update_order_from_request (no longer fired since 11.3.1; cart routes stopped syncing draft orders, checkout syncs before placing the order)"
+ },
+ {
+  "set": "11.4",
+  "rule": "RemoveFuncCall",
+  "function": "wc_page_noindex"
+ },
+ {
+  "set": "11.4",
+  "rule": "RenameClass",
+  "old": "Automattic\\WooCommerce\\StoreApi\\Utilities\\UcpUtils",
+  "new": "Automattic\\WooCommerce\\StoreApi\\Utilities\\Ucp\\Utils"
+ },
+ {
+  "set": "11.4",
+  "rule": "todo",
+  "category": "METHODS",
+  "name": "WC_Comments::clear_transients (no public replacement)"
+ },
+ {
+  "set": "11.4",
+  "rule": "todo",
+  "category": "METHODS",
+  "name": "Automattic\\WooCommerce\\Blocks\\BlockTypes\\MiniCartFooterBlock::get_cart_instance \u2192 WC()->cart"
+ },
+ {
+  "set": "11.4",
+  "rule": "skip",
+  "name": "Automattic\\WooCommerce\\Blocks\\BlockTemplatesController::render_woocommerce_template_part",
+  "reason": "hook callback / init invoked by WC itself"
+ },
+ {
+  "set": "11.4",
+  "rule": "skip",
+  "name": "Automattic\\WooCommerce\\Blocks\\BlockTemplatesController::add_plugin_templates_parts_support",
+  "reason": "hook callback / init invoked by WC itself"
+ },
+ {
+  "set": "11.4",
+  "rule": "skip",
+  "name": "Automattic\\WooCommerce\\Blocks\\BlockTemplatesController::run_hooks_on_block_templates",
+  "reason": "hook callback / init invoked by WC itself"
+ },
+ {
+  "set": "11.4",
+  "rule": "skip",
+  "name": "Automattic\\WooCommerce\\Blocks\\BlockTypes\\CheckoutActionsBlock::register_style_variations",
+  "reason": "hook callback / init invoked by WC itself"
+ },
+ {
+  "set": "11.4",
+  "rule": "skip",
+  "name": "Automattic\\WooCommerce\\Internal\\ComingSoon\\ComingSoonRequestHandler::possibly_init_block_templates",
+  "reason": "Internal namespace, not public API"
+ },
+ {
+  "set": "11.4",
+  "rule": "skip",
+  "name": "Automattic\\WooCommerce\\Internal\\RestApi\\Routes\\V4\\Refunds\\DataUtils",
+  "reason": "Internal namespace, not public API"
+ },
+ {
+  "set": "11.4",
+  "rule": "skip",
+  "name": "Automattic\\WooCommerce\\Internal\\RestApi\\Routes\\V4\\Refunds\\Schema\\RefundPreviewSchema",
+  "reason": "Internal namespace, not public API"
  }
 ]

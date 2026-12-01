@@ -823,6 +823,8 @@ $wc34 = \WC_Gateway_Paypal_Helper::redact_data('foo');
 $wc35 = \WC_Gateway_Paypal_Helper::update_addresses_in_order('foo');
 $wc0 = \Automattic\WooCommerce\Blocks\Utils\CartCheckoutUtils::is_overriden_by_custom_template_content('foo');
 $wc0 = \Automattic\WooCommerce\Blocks\Utils\ProductGalleryUtils::get_product_gallery_image_count('foo');
+wc_page_noindex();
+$wc1 = $value instanceof \Automattic\WooCommerce\StoreApi\Utilities\UcpUtils;
 
 ?>
 -----
@@ -1605,5 +1607,6 @@ $wc34 = \Automattic\WooCommerce\Gateways\PayPal\Helper::redact_data('foo');
 $wc35 = \Automattic\WooCommerce\Gateways\PayPal\Helper::update_addresses_in_order('foo');
 $wc0 = \Automattic\WooCommerce\Blocks\Utils\CartCheckoutUtils::is_overridden_by_custom_template_content('foo');
 $wc0 = \Automattic\WooCommerce\Blocks\Utils\ProductGalleryUtils::get_product_gallery_media_count('foo');
+$wc1 = $value instanceof \Automattic\WooCommerce\StoreApi\Utilities\Ucp\Utils;
 
 ?>
