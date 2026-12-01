@@ -5,7 +5,7 @@ parameters:
     woocommerce:
         # WooCommerce version the project runs on (or upgrades to). Feature checks only report
         # once the feature is the default in that version, e.g. HPOS from 8.2.
-        targetVersion: '11.3'
+        targetVersion: '11.4'
 
 parametersSchema:
     woocommerce: structure([

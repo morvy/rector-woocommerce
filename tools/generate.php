@@ -7,8 +7,8 @@
  */
 
 const MIN        = [3, 0];
-const MAX        = [11, 3];
-const LAST_MINOR = [3 => 9, 4 => 9, 5 => 9, 6 => 9, 7 => 9, 8 => 9, 9 => 9, 10 => 9, 11 => 3];
+const MAX        = [11, 4];
+const LAST_MINOR = [3 => 9, 4 => 9, 5 => 9, 6 => 9, 7 => 9, 8 => 9, 9 => 9, 10 => 9, 11 => 4];
 
 $root    = dirname(__DIR__);
 $entries = json_decode((string) file_get_contents(__DIR__ . '/deprecations.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -210,15 +210,6 @@ function render(array $entries): array
 
                     break;
 
-                case 'FuncCallToStaticCall':
-                    $uses['Rector\Transform\Rector\FuncCall\FuncCallToStaticCallRector'] = true;
-                    $uses['Rector\Transform\ValueObject\FuncCallToStaticCall']           = true;
-                    $lines[]                                                             = 'new FuncCallToStaticCall(' . q($e['old']) . ', ' . q($e['class']) . ', ' . q($e['method']) . '),';
-                    $before[]                                                            = "{$var} = {$e['old']}('foo');";
-                    $after[]                                                             = "{$var} = " . fq($e['class']) . "::{$e['method']}('foo');";
-
-                    break;
-
                 case 'StaticCallToFuncCall':
                     $uses['Rector\Transform\Rector\StaticCall\StaticCallToFuncCallRector'] = true;
                     $uses['Rector\Transform\ValueObject\StaticCallToFuncCall']             = true;
@@ -229,11 +220,11 @@ function render(array $entries): array
                     break;
 
                 case 'MethodCallToFuncCall':
-                    $uses['Morvy\RectorWooCommerce\Rules\MethodCall\MethodCallToFuncCallRector'] = true;
-                    $uses['Rector\Transform\ValueObject\MethodCallToFuncCall']                   = true;
-                    $lines[]                                                                     = 'new MethodCallToFuncCall(' . q($e['class']) . ', ' . q($e['method']) . ', ' . q($e['function']) . '),';
-                    $before[]                                                                    = "{$var} = new " . fq($e['class']) . "();\n{$var}->{$e['method']}('foo');";
-                    $after[]                                                                     = "{$var} = new " . fq($e['class']) . "();\n" . fq($e['function']) . "('foo');";
+                    $uses['Morvy\RectorWooCommerce\Rules\MethodCall\MethodCallToFuncCallRector']        = true;
+                    $uses['Morvy\RectorWooCommerce\ValueObject\MethodCallToFuncCall']                   = true;
+                    $lines[]                                                                            = 'new MethodCallToFuncCall(' . q($e['class']) . ', ' . q($e['method']) . ', ' . q($e['function']) . '),';
+                    $before[]                                                                           = "{$var} = new " . fq($e['class']) . "();\n{$var}->{$e['method']}('foo');";
+                    $after[]                                                                            = "{$var} = new " . fq($e['class']) . "();\n" . fq($e['function']) . "('foo');";
 
                     break;
 
@@ -330,7 +321,6 @@ function render(array $entries): array
             'RenameMethod'                => 'RenameMethodRector',
             'RenameStaticMethod'          => 'RenameStaticMethodRector',
             'CallMapping'                 => 'CallMappingRector',
-            'FuncCallToStaticCall'        => 'FuncCallToStaticCallRector',
             'StaticCallToFuncCall'        => 'StaticCallToFuncCallRector',
             'MethodCallToFuncCall'        => 'MethodCallToFuncCallRector',
             'RemoveFuncCall'              => 'RemoveFuncCallRector',
@@ -476,6 +466,15 @@ foreach ($versions as $version) {
 }
 
 $levelDir = "{$root}/tests/Rector/Sets/Level/UpToWc" . className($previous);
+
+// Only the newest level set is tested (it covers all the others), so drop the previous release's test.
+foreach (glob("{$root}/tests/Rector/Sets/Level/UpToWc*", GLOB_ONLYDIR) ?: [] as $staleDir) {
+    if ($staleDir !== $levelDir) {
+        array_map(unlink(...), glob("{$staleDir}/*") ?: []);
+        rmdir($staleDir);
+    }
+}
+
 @mkdir($levelDir, 0o777, true);
 file_put_contents("{$levelDir}/test_fixture.php.inc", "<?php\n\n" . implode("\n", $allBefore) . "\n\n?>\n-----\n<?php\n\n" . implode("\n", array_filter($allAfter)) . "\n\n?>\n");
 file_put_contents("{$levelDir}/UpToWc" . className($previous) . 'Test.php', testClass('Level\UpToWc' . className($previous), 'UpToWc' . className($previous) . 'Test', "level/up-to-wc-{$previous}.php", '/../../../../../'));

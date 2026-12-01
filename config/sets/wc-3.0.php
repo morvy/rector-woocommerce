@@ -9,12 +9,12 @@ use Morvy\RectorWooCommerce\Rules\MethodCall\RenameMethodRector;
 use Morvy\RectorWooCommerce\Rules\MethodCall\ReturnFirstArgumentRector as MethodReturnFirstArgumentRector;
 use Morvy\RectorWooCommerce\Rules\PropertyFetch\PropertyFetchToMethodCallRector;
 use Morvy\RectorWooCommerce\ValueObject\CallMapping;
+use Morvy\RectorWooCommerce\ValueObject\MethodCallToFuncCall;
 use Morvy\RectorWooCommerce\ValueObject\PropertyFetchToMethodCall;
 use Rector\Config\RectorConfig;
 use Rector\Removing\Rector\FuncCall\RemoveFuncCallRector;
 use Rector\Renaming\Rector\FuncCall\RenameFunctionRector;
 use Rector\Renaming\ValueObject\MethodCallRename;
-use Rector\Transform\ValueObject\MethodCallToFuncCall;
 
 return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->import(__DIR__ . '/../config.php');

@@ -2,8 +2,8 @@
 
 use Morvy\RectorWooCommerce\Rules\MethodCall\MethodCallToFuncCallRector;
 use Morvy\RectorWooCommerce\Rules\MethodCall\RemoveMethodCallRector;
+use Morvy\RectorWooCommerce\ValueObject\MethodCallToFuncCall;
 use Rector\Config\RectorConfig;
-use Rector\Transform\ValueObject\MethodCallToFuncCall;
 
 return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->import(__DIR__ . '/../config.php');

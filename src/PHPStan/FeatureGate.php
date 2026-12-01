@@ -12,7 +12,7 @@ namespace Morvy\RectorWooCommerce\PHPStan;
  */
 final readonly class FeatureGate
 {
-    public const LATEST = '11.3';
+    public const LATEST = '11.4';
 
     public function __construct(
         private string $targetVersion = self::LATEST
